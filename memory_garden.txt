@@ -1,0 +1,80 @@
+import streamlit as st
+import matplotlib.pyplot as plt
+import numpy as np
+import random
+import time
+
+st.set_page_config(layout="centered")
+
+# Store flowers in session
+if "flowers" not in st.session_state:
+    st.session_state.flowers = []
+
+st.title("A Garden That Grows With Us")
+
+st.markdown("""
+*Distance changes geography,  
+but not what grows between us.*
+""")
+
+memory = st.text_input("Plant a memory")
+
+def draw_garden(flowers, watering=False):
+    fig, ax = plt.subplots(figsize=(6,6))
+    ax.set_xlim(0,10)
+    ax.set_ylim(0,10)
+    ax.axis("off")
+
+    # Soft sky background
+    ax.set_facecolor("#f6f0ff")
+
+    # Grass
+    ax.axhspan(0,2, color="#d4f4dd")
+
+    # Draw each flower
+    for flower in flowers:
+        x, y, text, color = flower
+        
+        # Stem
+        ax.plot([x,x], [2,y], color="#2f5d50", linewidth=2)
+
+        # Petals
+        for i in range(6):
+            angle = 2*np.pi*i/6
+            px = x + 0.4*np.cos(angle)
+            py = y + 0.4*np.sin(angle)
+            ax.add_patch(plt.Circle((px, py), 0.35, color=color, alpha=0.85))
+
+        # Center
+        ax.add_patch(plt.Circle((x,y), 0.3, color="#ffd966"))
+
+        # Memory text
+        ax.text(x, y, text, ha="center", va="center",
+                fontsize=7, wrap=True)
+
+    # Water droplets animation
+    if watering:
+        for _ in range(30):
+            drop_x = random.uniform(0,10)
+            drop_y = random.uniform(6,10)
+            ax.scatter(drop_x, drop_y, color="#7ec8ff", s=15, alpha=0.6)
+
+    st.pyplot(fig)
+
+if st.button("Water the Garden"):
+    if memory:
+        x = random.uniform(1,9)
+        y = random.uniform(4,8)
+        color = random.choice([
+            "#ffb3c6",
+            "#cdb4db",
+            "#ffc8dd",
+            "#bde0fe",
+            "#a2d2ff"
+        ])
+        
+        st.session_state.flowers.append((x, y, memory, color))
+        draw_garden(st.session_state.flowers, watering=True)
+        time.sleep(0.4)
+
+draw_garden(st.session_state.flowers)
